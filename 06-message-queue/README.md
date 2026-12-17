@@ -28,10 +28,10 @@ If the worker crashes before acking, the timeout runs out and the message become
 
 All in [message_queue.py](message_queue.py):
 
-- [`receive`](message_queue.py#L66-L85): finds the oldest visible message, bumps its receive count, sets `visible_at = now + timeout`, and issues a new receipt. That makes every earlier receipt stale. It returns a *copy*, so a consumer can't edit the queue's record by accident.
-- [Lines 74-79](message_queue.py#L74-L79): the dead-letter move, checked *before* handing the message out again.
-- [`delete`](message_queue.py#L87-L99): succeeds only with the latest receipt. A late ack still works if nobody else has taken the message since, which avoids a pointless duplicate.
-- [`Topic.publish`](message_queue.py#L118-L122): one ID, many copies, so consumers in different queues can trace the same event.
+- [`receive`](message_queue.py#L68-L87): finds the oldest visible message, bumps its receive count, sets `visible_at = now + timeout`, and issues a new receipt. That makes every earlier receipt stale. It returns a *copy*, so a consumer can't edit the queue's record by accident.
+- [Lines 74-79](message_queue.py#L76-L81): the dead-letter move, checked *before* handing the message out again.
+- [`delete`](message_queue.py#L89-L101): succeeds only with the latest receipt. A late ack still works if nobody else has taken the message since, which avoids a pointless duplicate.
+- [`Topic.publish`](message_queue.py#L120-L124): one ID, many copies, so consumers in different queues can trace the same event.
 
 ## Run it
 
