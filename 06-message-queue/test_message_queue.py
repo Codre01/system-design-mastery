@@ -89,9 +89,11 @@ class QueueTest(unittest.TestCase):
 
     def test_bad_configuration_raises(self) -> None:
         dlq = Queue("dlq", 10)
-        for make in (lambda: Queue("q", 0), lambda: Queue("q", 10, max_receives=3),
+        for make in (lambda: Queue("q", 0), lambda: Queue("q", float("nan")),
+                     lambda: Queue("q", 10, max_receives=3),
                      lambda: Queue("q", 10, dead_letter=dlq),
-                     lambda: Queue("q", 10, max_receives=0, dead_letter=dlq)):
+                     lambda: Queue("q", 10, max_receives=0, dead_letter=dlq),
+                     lambda: Queue("q", 10, max_receives=float("nan"), dead_letter=dlq)):
             with self.assertRaises(ValueError):
                 make()
 

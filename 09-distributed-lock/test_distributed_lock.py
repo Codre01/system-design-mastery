@@ -54,7 +54,7 @@ class LockServiceTest(unittest.TestCase):
         self.assertIsNone(self.locks.renew(renewed, 10))
 
     def test_renew_rejects_nonpositive_ttl_without_changing_the_lease(self) -> None:
-        for ttl in (0, -5, -0.5):
+        for ttl in (0, -5, -0.5, float("nan")):
             with self.subTest(ttl=ttl):
                 clock = FakeClock()
                 locks = LockService(clock)
@@ -101,8 +101,12 @@ class LockServiceTest(unittest.TestCase):
         self.assertIsNone(self.locks.holder("x"))
 
     def test_ttl_must_be_positive(self) -> None:
-        with self.assertRaises(ValueError):
-            self.locks.acquire("x", "A", 0)
+        # NaN passes `ttl <= 0` (every comparison with NaN is False), which would grant a
+        # lease that never expires, so the check is written as `not ttl > 0`.
+        for ttl in (0, -1, float("nan")):
+            with self.subTest(ttl=ttl):
+                with self.assertRaises(ValueError):
+                    self.locks.acquire("x", "A", ttl)
 
 
 class FencedStorageTest(unittest.TestCase):

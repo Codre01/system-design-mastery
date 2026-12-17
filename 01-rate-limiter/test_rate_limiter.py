@@ -66,7 +66,9 @@ class TokenBucketTest(unittest.TestCase):
         self.assertGreaterEqual(allowed, 10 * 10)
 
     def test_invalid_config_raises_value_error(self) -> None:
-        for capacity, rate in [(0, 1), (-1, 1), (1, 0), (1, -2)]:
+        nan = float("nan")
+        # NaN is not <= 0, so it only fails when the check is written as `not x > 0`.
+        for capacity, rate in [(0, 1), (-1, 1), (1, 0), (1, -2), (nan, 1), (1, nan)]:
             with self.subTest(capacity=capacity, rate=rate):
                 with self.assertRaises(ValueError):
                     TokenBucket(capacity=capacity, refill_rate=rate, clock=FakeClock())
@@ -124,7 +126,8 @@ class SlidingWindowCounterTest(unittest.TestCase):
         self.assertTrue(window.allow())
 
     def test_invalid_config_raises_value_error(self) -> None:
-        for limit, seconds in [(0, 1), (-3, 1), (1, 0), (1, -1)]:
+        nan = float("nan")
+        for limit, seconds in [(0, 1), (-3, 1), (1, 0), (1, -1), (nan, 1), (1, nan)]:
             with self.subTest(limit=limit, seconds=seconds):
                 with self.assertRaises(ValueError):
                     SlidingWindowCounter(limit=limit, window_seconds=seconds, clock=FakeClock())

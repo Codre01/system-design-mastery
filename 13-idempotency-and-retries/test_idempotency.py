@@ -34,7 +34,9 @@ class BackoffTest(unittest.TestCase):
         self.assertGreater(len(first_retries), 50)
 
     def test_bad_arguments_raise(self) -> None:
-        for args in ((-1, 0.1, 1.0), (3, 0, 1.0), (3, 1.0, 0.5)):
+        nan = float("nan")
+        for args in ((-1, 0.1, 1.0), (3, 0, 1.0), (3, 1.0, 0.5),
+                     (3, nan, 1.0), (3, 1.0, nan)):
             with self.assertRaises(ValueError):
                 backoff_delays(*args, jitter=False, rng=random.Random(1))
 
@@ -122,6 +124,8 @@ class IdempotencyStoreTest(unittest.TestCase):
             self.store.handle("", {}, self.charge)
         with self.assertRaises(ValueError):
             IdempotencyStore(ttl_seconds=0)
+        with self.assertRaises(ValueError):
+            IdempotencyStore(ttl_seconds=float("nan"))  # nan <= 0 is False: must still raise
 
 
 if __name__ == "__main__":

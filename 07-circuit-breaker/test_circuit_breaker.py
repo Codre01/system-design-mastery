@@ -140,9 +140,12 @@ class CircuitBreakerTest(unittest.TestCase):
         self.assertIn("4 of last 4", reason)
 
     def test_bad_configuration_raises(self) -> None:
+        nan = float("nan")
         for kwargs in ({"window_size": 3, "minimum_calls": 5}, {"minimum_calls": 0},
-                       {"failure_rate_threshold": 0}, {"failure_rate_threshold": 1.5},
-                       {"open_seconds": 0}, {"half_open_trials": 0}):
+                       {"minimum_calls": nan}, {"failure_rate_threshold": 0},
+                       {"failure_rate_threshold": 1.5}, {"failure_rate_threshold": nan},
+                       {"open_seconds": 0}, {"open_seconds": nan},
+                       {"half_open_trials": 0}, {"half_open_trials": nan}):
             with self.subTest(**kwargs):
                 with self.assertRaises(ValueError):
                     CircuitBreaker(**kwargs)
